@@ -1,9 +1,6 @@
-Here’s your README converted into a clean **Markdown architecture doc**, with consistent formatting, proper code blocks, and readable sections:
-
-````markdown
 # 🛍️ AI Shopping Assistant with RAG
 
-An intelligent e-commerce chatbot that combines semantic search (FAISS), graph-based filtering (Neo4j), and conversational memory (Redis) to help users find products through natural conversation. Built with **FastAPI**, **Neo4j**, and **Groq LLM**.
+An intelligent e-commerce chatbot that combines semantic search (FAISS), graph-based filtering (Neo4j), and conversational memory (Redis) to help users find products through natural conversation. Built for extensibility and real-world deployment.
 
 ---
 
@@ -67,7 +64,7 @@ graph TB
     SF --> RG
     RG --> LLM
     RG --> Redis
-````
+```
 
 ---
 
@@ -86,8 +83,8 @@ graph TB
 Clone the repository:
 
 ```bash
-git clone https://github.com/yourusername/shopping-assistant-rag.git
-cd shopping-assistant-rag
+git clone https://github.com/meetrafay/graph-rag-ai-shopping-chatbot.git
+cd graph-rag-ai-shopping-chatbot
 ```
 
 Create and activate a virtual environment:
@@ -222,7 +219,7 @@ graph_rag_backend/
 ├── graph/              # Database setup
 ├── rag/                # RAG pipeline
 ├── utils/              # Shared utilities
-└── README.md
+README.md
 ```
 
 ---
@@ -265,7 +262,3 @@ graph_rag_backend/
 * ❌ FAISS Index Error
 * ❌ Redis Connection Error
 * ❌ API Error
-
----
-
-```
