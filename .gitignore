@@ -1,0 +1,29 @@
+# Environment
+.env
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# Database
+*.bin
+data/faiss_index.bin
+data/id_to_pid_mapping.json
+
+# IDE
+.vscode/
+.idea/
+
+# Gradio
+.gradio/
+*.pem
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/
+
+*.csv
