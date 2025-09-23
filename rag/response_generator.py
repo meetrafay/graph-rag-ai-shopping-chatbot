@@ -1,7 +1,7 @@
 from typing import List, Optional
 from langchain.schema import Document
 from utils.llm import LLMService
-from utils.propmts import shopping_assitant_prompt
+from utils.propmts import shopping_greeting_prompt, shopping_assistant_prompt
 from loguru import logger
 
 class ResponseGenerator:
@@ -25,11 +25,19 @@ class ResponseGenerator:
                     logger.error(f"Error formatting product context: {e}")
                     return self._generate_fallback_response(docs)
 
-            prompt = shopping_assitant_prompt.format(
-                query=query,
-                context=context,
-                chat_history=chat_history
-            )
+
+            if is_greeting or is_out_of_domain:
+                prompt = shopping_greeting_prompt.format(
+                    query=query,
+                    context=context,
+                    chat_history=chat_history
+                )
+            else:
+                prompt = shopping_assistant_prompt.format(
+                    query=query,
+                    context=context,
+                    chat_history=chat_history
+                )
             
             return self.llm.generate(prompt=prompt)
 

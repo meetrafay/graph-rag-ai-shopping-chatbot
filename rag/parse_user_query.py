@@ -3,7 +3,7 @@ from typing import Any, Dict
 
 from loguru import logger
 from utils.llm import LLMService
-from utils.propmts import query_parser_prompt, greeting_patterns
+from utils.propmts import query_parser_prompt
 
 class QueryParser:
     def __init__(self, llm_service: LLMService):
@@ -13,19 +13,19 @@ class QueryParser:
         """Parse user query into structured format"""
         # Check for greeting patterns
         query_lower = query.lower()
-        is_greeting = any(pattern in query_lower for pattern in greeting_patterns)
+        # is_greeting = any(pattern in query_lower for pattern in greeting_patterns)
         
-        if is_greeting:
-            return {
-                "semantic_query": "",
-                "filters": {},
-                "out_of_domain": True,
-                "is_greeting": True
-            }
+        # if is_greeting:
+        #     return {
+        #         "semantic_query": "",
+        #         "filters": {},
+        #         "out_of_domain": True,
+        #         "is_greeting": True
+        #     }
 
         try:
             raw_output = self.llm.generate(
-                prompt=f"Query: {query}",
+                prompt=f"Query: {query_lower}",
                 system_prompt=query_parser_prompt
             )
             parsed = json.loads(raw_output)

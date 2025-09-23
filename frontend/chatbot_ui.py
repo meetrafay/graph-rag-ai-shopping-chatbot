@@ -192,16 +192,24 @@ footer {
 
 def extract_product_info(response: str) -> Tuple[str, List[str], List[str]]:
     """Extract product images and links from API response"""
-    # Extract image URLs (updated regex to capture all image URLs)
-    image_urls = re.findall(r'https?://[^\s<>"]+?(?:jpg|jpeg|gif|png)(?:[^)\s]*)', response)
     
-    # Extract product page links (updated regex to capture ASOS URLs)
-    product_urls = re.findall(r'https?://(?:www\.)?asos\.com/[^\s<>"]+', response)
+    # Updated regex patterns for better URL extraction
+    image_pattern = r'https?://[^\s,\'"<>]+\.(?:jpg|jpeg|png|gif)'
+    product_pattern = r'(?:View here:|URL:)\s*(https?://[^\s,\'"<>]+)'
     
-    # Clean response text but keep URL mentions
+    # Extract URLs
+    image_urls = re.findall(image_pattern, response)
+    product_urls = re.findall(product_pattern, response)
+    
+    # Clean response text but preserve URL mentions
     cleaned_response = response
-    for url in image_urls:
-        cleaned_response = cleaned_response.replace(url, '')
+    for url in image_urls + product_urls:
+        # Replace URLs with placeholders
+        cleaned_response = cleaned_response.replace(url, '[Link]')
+    
+    # Remove any leftover URL indicators
+    cleaned_response = re.sub(r'\(View here:.*?\)', '(View here: [Link])', cleaned_response)
+    cleaned_response = re.sub(r'Images: .*?(?=\n|$)', 'Images: [See below]', cleaned_response)
     
     return cleaned_response.strip(), image_urls, product_urls
 
@@ -212,16 +220,17 @@ def format_message_with_media(message: str, images: List[str], links: List[str])
     # Add main message
     formatted_parts.append(message)
     
-    # Add product images gallery
+    # Add product images gallery if images exist
     if images:
         formatted_parts.append("\n\n**Product Images:**")
         image_gallery = '<div class="product-gallery">'
-        for idx, img_url in enumerate(images[:4]):  # Limit to 4 images
+        for img_url in images[:4]:  # Limit to 4 images
             image_gallery += f"""
             <div class="product-image-container">
                 <img src="{img_url}" 
-                     class="product-image" 
-                     style="max-width: 200px; border-radius: 8px; margin: 5px;"
+                     alt="Product Image" 
+                     class="product-image"
+                     loading="lazy"
                      onclick="window.open('{img_url}', '_blank')"
                 />
             </div>
@@ -229,7 +238,7 @@ def format_message_with_media(message: str, images: List[str], links: List[str])
         image_gallery += '</div>'
         formatted_parts.append(image_gallery)
     
-    # Add product links
+    # Add product links if they exist
     if links:
         formatted_parts.append("\n\n**Product Links:**")
         for idx, link in enumerate(links, 1):
@@ -238,43 +247,36 @@ def format_message_with_media(message: str, images: List[str], links: List[str])
     return "\n".join(formatted_parts)
 
 def chat_with_api(message: str, history: List[Tuple[str, str]]) -> Tuple[List[Tuple[str, str]], str]:
-    """Send message to API and return updated history"""
+    """Send message to API and handle response"""
     if not message.strip():
         return history, ""
     
     try:
-        # Add user message to history
-        history.append((message, None))
-        
-        payload = {
-            'query': message,
-            'session_id': 'session_1'
-        }
-        
         response = requests.post(
             'http://0.0.0.0:8000/api/v1/chat',
-            json=payload,
+            json={'query': message, 'session_id': 'session_2'},
             headers={'Content-Type': 'application/json'},
             timeout=30
         )
+
         
         if response.status_code == 200:
             data = response.json()
             api_response = data.get('response', 'No response received')
-            
-            # Process response and format with media
-            cleaned_text, images, links = extract_product_info(api_response)
-            formatted_response = format_message_with_media(cleaned_text, images, links)
+            print(f"API Response: {api_response}")
+            # Extract and format media content
+            # cleaned_text, images, links = extract_product_info(api_response)
+            # formatted_response = format_message_with_media(cleaned_text, images, links)
             
             # Update history with formatted response
-            history[-1] = (message, formatted_response)
+            history.append((message, api_response))
         else:
             error_msg = f"❌ API Error {response.status_code}: {response.text}"
-            history[-1] = (message, error_msg)
+            history.append((message, error_msg))
             
     except Exception as e:
         error_msg = f"❌ Error: {str(e)}"
-        history[-1] = (message, error_msg)
+        history.append((message, error_msg))
     
     return history, ""
 
